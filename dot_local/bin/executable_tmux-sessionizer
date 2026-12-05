@@ -1,32 +1,64 @@
 #!/usr/bin/env bash
 
+if [[ $# -gt 1 ]]; then
+  printf 'Usage: %s [directory]\n' "${0##*/}" >&2
+  exit 2
+fi
+
 if [[ $# -eq 1 ]]; then
   selected=$1
 else
+  if ! command -v fzf >/dev/null 2>&1; then
+    printf 'tmux-sessionizer: fzf is required when no directory is provided\n' >&2
+    exit 127
+  fi
+
   selected=$({
-    zoxide query -l
-    fd . ~/Documents/projects/ ~/Documents/learning/ ~/.config/ ~/ -d 1 -t d
-  } | sort -u | fzf)
+    if command -v zoxide >/dev/null 2>&1; then
+      zoxide query -l 2>/dev/null || true
+    fi
+
+    if command -v fd >/dev/null 2>&1; then
+      for directory in "$HOME/Documents/projects" "$HOME/Documents/learning" "$HOME/.config" "$HOME"; do
+        [[ -d $directory ]] && fd --type d --max-depth 1 . "$directory" 2>/dev/null
+      done
+    fi
+  } | LC_ALL=C sort -u | fzf --preview 'eza --tree --level=2 --color=always -- {} 2>/dev/null || ls -la -- {}') || true
 fi
 
 if [[ -z $selected ]]; then
   exit 0
 fi
 
-# Tell zoxide we visited this directory
-zoxide add "$selected"
-
-# Replace dots and colons with underscores for tmux session naming
-selected_name=$(basename "$selected" | tr . _:)
-tmux_running=$(pgrep tmux)
-
-if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
-  tmux new-session -s "$selected_name" -c "$selected"
-  exit 0
+if ! selected=$(cd -- "$selected" 2>/dev/null && pwd -P); then
+  printf 'tmux-sessionizer: not a directory: %s\n' "$selected" >&2
+  exit 1
 fi
 
-if ! tmux has-session -t="$selected_name" 2>/dev/null; then
-  tmux new-session -ds "$selected_name" -c "$selected"
+if ! command -v tmux >/dev/null 2>&1; then
+  printf 'tmux-sessionizer: tmux is required\n' >&2
+  exit 127
 fi
 
-tmux switch-client -t "$selected_name"
+# Tell zoxide we visited the directory when it is available.
+if command -v zoxide >/dev/null 2>&1; then
+  zoxide add "$selected" >/dev/null 2>&1 || true
+fi
+
+# Keep session names usable as exact tmux targets and avoid punctuation collisions.
+selected_name=$(basename -- "$selected" | LC_ALL=C tr -cs '[:alnum:]_-' '_')
+selected_name=${selected_name%_}
+if [[ -z $selected_name ]]; then
+  selected_name=project
+fi
+
+if [[ -n ${TMUX:-} ]]; then
+  if ! tmux has-session -t "=$selected_name" 2>/dev/null; then
+    tmux new-session -d -s "$selected_name" -c "$selected" || exit
+  fi
+  tmux switch-client -t "=$selected_name"
+else
+  # -A attaches to an existing session or creates it, even when a server is
+  # already running outside this terminal.
+  tmux new-session -A -s "$selected_name" -c "$selected"
+fi
