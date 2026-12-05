@@ -409,6 +409,7 @@ hl.config({
 		allow_session_lock_restore = true,
 		font_family = "JetBrainsMono Nerd Font",
 		vrr = 3,
+		initial_workspace_tracking = 2,
 	},
 })
 
