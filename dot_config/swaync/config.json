@@ -8,9 +8,9 @@
   "layer-shell": true,
   "layer-shell-cover-screen": true,
   "cssPriority": "user",
-  "control-center-margin-top": 0,
-  "control-center-margin-bottom": 0,
-  "control-center-margin-right": 0,
+  "control-center-margin-top": 8,
+  "control-center-margin-bottom": 8,
+  "control-center-margin-right": 8,
   "control-center-margin-left": 0,
   "notification-2fa-action": true,
   "notification-inline-replies": false,
@@ -19,32 +19,38 @@
   "timeout": 10,
   "timeout-low": 5,
   "timeout-critical": 0,
-  "fit-to-screen": true,
+  "fit-to-screen": false,
   "relative-timestamps": true,
-  "control-center-width": 500,
-  "control-center-height": 600,
-  "notification-window-width": 500,
+  "control-center-width": 408,
+  "control-center-height": 620,
+  "notification-window-width": 376,
   "keyboard-shortcuts": true,
   "notification-grouping": true,
   "image-visibility": "when-available",
   "transition-time": 200,
   "hide-on-clear": false,
   "hide-on-action": true,
-  "text-empty": "No Notifications",
+  "text-empty": "You’re all caught up",
   "script-fail-notify": true,
   "notification-visibility": {
-    "example-name": {
+    "spotify-low": {
       "state": "muted",
       "urgency": "Low",
-      "app-name": "Spotify"
+      "app-name": "(?i)^spotify$"
+    },
+    "spotify-normal": {
+      "state": "muted",
+      "urgency": "Normal",
+      "app-name": "(?i)^spotify$"
     }
   },
   "widgets": [
-    "inhibitors",
     "title",
     "dnd",
+    "menubar",
+    "inhibitors",
+    "volume",
     "mpris",
-    "buttons-grid",
     "notifications"
   ],
   "widget-config": {
@@ -52,34 +58,65 @@
       "vexpand": true
     },
     "inhibitors": {
-      "text": "Inhibitors",
-      "button-text": "Clear All",
+      "text": "App popups paused",
+      "button-text": "Clear all",
       "clear-all-button": true
     },
     "title": {
       "text": "Notifications",
       "clear-all-button": true,
-      "button-text": "Clear All"
+      "button-text": "Clear all"
     },
     "dnd": {
-      "text": "Do Not Disturb"
+      "text": "Do not disturb"
     },
     "mpris": {
       "blacklist": [],
-      "autohide": false,
+      "autohide": true,
       "show-album-art": "always",
       "loop-carousel": false
     },
-    "buttons-grid": {
-      "actions": [
-        {
-          "label": "直",
-          "type": "toggle",
-          "active": true,
-          "command": "sh -c 'if [ \"$SWAYNC_TOGGLE_STATE\" = true ]; then nmcli radio wifi on; else nmcli radio wifi off; fi'",
-          "update-command": "sh -c 'if [ \"$(nmcli radio wifi)\" = enabled ]; then echo true; else echo false; fi'"
-        }
-      ]
+    "volume": {
+      "label": "Volume",
+      "show-per-app": true,
+      "show-per-app-label": true,
+      "expand-per-app": false,
+      "expand-button-label": "Apps ▾",
+      "collapse-button-label": "Apps ▴",
+      "empty-list-label": "No active audio apps"
+    },
+    "menubar": {
+      "buttons#tools": {
+        "position": "left",
+        "actions": [
+          {
+            "label": "󰖩 Wi-Fi",
+            "type": "toggle",
+            "active": true,
+            "command": "case $SWAYNC_TOGGLE_STATE in true) nmcli radio wifi on ;; false) nmcli radio wifi off ;; esac",
+            "update-command": "if nmcli -t -f WIFI radio | grep -qx enabled; then echo true; else echo false; fi"
+          },
+          {
+            "label": "Calendar",
+            "command": "command -v zenity >/dev/null && (swaync-client -cp -sw && (zenity --calendar --title=Calendar --text= --ok-label=Done >/dev/null || [ $? -eq 1 ]))"
+          }
+        ]
+      },
+      "menu#focus": {
+        "label": "Focus ▾",
+        "actions": [
+          { "label": "30 min", "command": "~/.config/swaync/scripts/focus 30" },
+          { "label": "60 min", "command": "~/.config/swaync/scripts/focus 60" },
+          { "label": "End Focus", "command": "~/.config/swaync/scripts/focus stop" }
+        ]
+      },
+      "menu#capture": {
+        "label": "Capture ▾",
+        "actions": [
+          { "label": "Capture region", "command": "swaync-client -cp -sw && sleep 0.3 && ~/.config/hypr/scripts/screenshot region" },
+          { "label": "Capture screen", "command": "swaync-client -cp -sw && sleep 0.3 && ~/.config/hypr/scripts/screenshot fullscreen" }
+        ]
+      }
     }
   }
 }

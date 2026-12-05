@@ -1,0 +1,37 @@
+#!/bin/bash
+set -euo pipefail
+
+case "${1:-}" in
+  30|60|stop) ;;
+  *) echo "Usage: $0 {30|60|stop}" >&2; exit 2 ;;
+esac
+
+# Use a separate inhibitor so timer expiry never touches manual DND or screen sharing.
+unit=swaync-focus
+inhibitor=local.swaync.focus
+client=$(command -v swaync-client)
+
+exec 9>"${XDG_RUNTIME_DIR:?}/$unit.lock"
+flock 9
+
+stop_unit() {
+  local status=0
+  systemctl --user stop "$1" 2>/dev/null || status=$?
+  # A transient unit may already have been unloaded by systemd.
+  [[ $status == 0 || $status == 5 ]]
+}
+
+stop_unit "$unit.timer"
+stop_unit "$unit.service"
+# Removal returns nonzero when Focus is already off, which is fine here.
+"$client" -sw -Ir "$inhibitor" >/dev/null 2>&1 || true
+if [[ $1 == stop ]]; then
+  exit 0
+fi
+
+# Arm the cleanup before inhibiting popups; a failed timer must not leave Focus on.
+systemd-run --user --quiet --collect --unit="$unit" \
+    --on-active="${1}min" --timer-property=AccuracySec=1s \
+    --property=Type=oneshot --property=SuccessExitStatus=1 \
+    "$client" -sw -Ir "$inhibitor"
+"$client" -sw -Ia "$inhibitor"
