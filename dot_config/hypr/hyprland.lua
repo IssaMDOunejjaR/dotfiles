@@ -671,3 +671,12 @@ hl.bind(mainMod .. "mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
 hl.bind(mainMod .. "mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. "mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Window take full width
+hl.bind(
+	mainMod .. " ALT + F",
+	hl.dsp.window.fullscreen({
+		mode = "maximized",
+		action = "toggle",
+	})
+)
