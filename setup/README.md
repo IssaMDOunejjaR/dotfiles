@@ -18,7 +18,8 @@ bash setup/install.sh --enable-services
 Calcure + abook/Calcurse, NetworkManager UI tools, and basic gaming diagnostics.
 Core shell tools include Zsh, tmux, Starship, zoxide, fzf, fd, ripgrep, bat, eza,
 and less. Editor prerequisites include Python/pip/venv support, LuaRocks, unzip,
-Tree-sitter CLI, build tools, and OpenCode. OpenCode/Copilot credentials remain
+Tree-sitter CLI, build tools, OpenCode, and Bun (for OpenCode's `bunx`-based
+MCP and audit tools). OpenCode/Copilot credentials remain
 manual; project dependencies such as Jest and pytest stay in each project.
 Yay resolves both CachyOS/repository and AUR packages (including `wayfreeze` and
 `calcure` where necessary). If yay is absent, the installer tries the repositories

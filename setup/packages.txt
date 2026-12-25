@@ -90,6 +90,7 @@ luarocks
 fnm
 go
 opencode
+bun
 
 # Gaming diagnostics (no Steam account or GPU driver changes here).
 gamemode
