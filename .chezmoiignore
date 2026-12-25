@@ -22,3 +22,18 @@ srcs/**
 .config/calcure/*.log
 .config/calcure/events.csv
 .config/calcure/tasks.csv
+
+# OpenCode client-local state, secrets, generated output, and installed runtimes
+.config/opencode/service.json
+.config/opencode/hindsight-full-backup.zip
+.config/opencode/opencode.json.hindsight-backup
+.config/opencode/excalidraw/node_modules/
+.config/opencode/excalidraw/node_modules/**
+.config/opencode/excalidraw/out/
+.config/opencode/excalidraw/out/**
+.config/opencode/learn/progress.md
+.hindsight/coding-agents/
+.hindsight/coding-agents/**
+.hindsight/coding-agents-logs/
+.hindsight/coding-agents-logs/**
+.local/bin/codebase-memory-mcp
