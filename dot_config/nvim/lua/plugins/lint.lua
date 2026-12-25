@@ -3,6 +3,7 @@ return {
 	event = { "BufReadPost", "BufWritePost", "InsertLeave" },
 	config = function()
 		local lint = require("lint")
+		lint.linters.tofu_lint = require("utils.tofu-lint")
 
 		lint.linters_by_ft = {
 			c = { "cpplint" },
@@ -25,6 +26,8 @@ return {
 			dockerfile = { "hadolint" },
 			json = { "jsonlint" },
 			python = { "ruff" },
+			terraform = { "tofu_lint" },
+			opentofu = { "tofu_lint" },
 
 			go = { "golangcilint" },
 
@@ -36,10 +39,22 @@ return {
 
 		-- Simple debounce helper
 		local timer = vim.uv.new_timer()
-		local function debounced_lint()
-			local bufnr = vim.api.nvim_get_current_buf()
+		local function debounced_lint(args)
+			local bufnr = args.buf
 			-- Skip non-file buffers immediately — before touching the timer
 			if vim.bo[bufnr].buftype ~= "" then
+				return
+			end
+			local ft = vim.bo[bufnr].filetype
+			local tofu = ft == "terraform" or ft == "opentofu"
+			-- OpenTofu validates saved files, so never lint stale on-disk contents.
+			if
+				tofu
+				and (
+					vim.bo[bufnr].modified
+					or (args.event ~= "BufEnter" and args.event ~= "BufReadPost" and args.event ~= "BufWritePost")
+				)
+			then
 				return
 			end
 			timer:stop()
@@ -47,10 +62,16 @@ return {
 				300,
 				0,
 				vim.schedule_wrap(function()
-					if not vim.api.nvim_buf_is_valid(bufnr) then
+					if not vim.api.nvim_buf_is_valid(bufnr) or (tofu and vim.bo[bufnr].modified) then
 						return
 					end
-					lint.try_lint(nil, { bufnr = bufnr })
+					if tofu then
+						vim.api.nvim_buf_call(bufnr, function()
+							lint.try_lint()
+						end)
+					else
+						lint.try_lint(nil, { bufnr = bufnr })
+					end
 				end)
 			)
 		end
