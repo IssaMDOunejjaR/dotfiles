@@ -14,6 +14,8 @@ fi
 
 typeset -U path PATH
 path=("$HOME/.local/bin:$HOME/.cargo/bin" $path)
+path=("$HOME/.local/bin" $path)
+path=("$HOME/.cache/.bun/bin" $path)
 
 if command -v bat >/dev/null 2>&1; then
   export MANPAGER="sh -c 'col -bx | bat -l man -p'"
