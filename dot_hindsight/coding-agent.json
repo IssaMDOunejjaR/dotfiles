@@ -1,0 +1,5 @@
+{
+  "serverMode": "self-hosted",
+  "apiUrl": "http://192.168.1.197:8888",
+  "autoInject": "recall"
+}
