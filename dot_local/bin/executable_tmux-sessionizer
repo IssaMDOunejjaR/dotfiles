@@ -61,8 +61,4 @@ else
   # -A attaches to an existing session or creates it, even when a server is
   # already running outside this terminal.
   tmux new-session -A -s "$selected_name" -c "$selected"
-if [[ -z $TMUX ]]; then
-  tmux attach-session -t "$selected_name"
-else
-  tmux switch-client -t "$selected_name"
 fi
