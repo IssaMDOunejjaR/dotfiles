@@ -1,0 +1,10 @@
+node_modules/
+
+# Server auth credential — never version this
+service.json
+
+# Local backups / personal state / generated output — excluded from chezmoi
+hindsight-full-backup.zip
+opencode.json.hindsight-backup
+excalidraw/out/
+learn/progress.md

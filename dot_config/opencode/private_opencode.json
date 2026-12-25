@@ -1,0 +1,115 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // V2 shape: `providers` (plural); endpoint + package options live under `settings`.
+  "providers": {
+    "github-copilot": {
+      // auth via /connect device flow — no key or baseURL needed; OpenCode derives the endpoint
+      "models": {
+        "claude-opus-4.8": { "name": "Opus 4.8 (escalation)" },
+        "gpt-6-astra": { "name": "GPT-6 Astra (escalation)" }
+      }
+    },
+    "radiance-omni": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "name": "Radiance Omni (local)",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8000/v1"
+      },
+      "models": {
+        "qwen4": {
+          "name": "Qwen4-35B-A3B (Radiance Omni)",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "high", "xhigh"],
+              "toggle": true
+            }
+          },
+          "compatibility": {
+            "reasoningField": "reasoning_content"
+          },
+          "variants": [
+            { "id": "budget-4k", "body": { "thinking_token_budget": 4096 } }
+          ],
+          "limit": {
+            "context": 262144,
+            "input": 245760,
+            "output": 16384
+          }
+        }
+      }
+    }
+  },
+
+  "model": "radiance-omni/qwen4",
+
+  "compaction": {
+    "auto": true, // compact before overflow instead of failing mid-task
+    "background": true, // write the compaction summary in the background — no mid-task pause (valid home; experimental.background_compaction was rejected by the schema)
+    "keep": { "tokens": 20000 }, // recent messages kept verbatim — raise if agent "forgets" recent work
+    "buffer": "15%" // share of the context window kept free for the compaction summary
+  },
+  "share": "disabled",
+
+  "experimental": {
+    "subagent_depth": 1, // each extra level re-pays the entire fixed prompt — raise only when deliberately orchestrating
+    "no_project": true, // lets desktop/web start sessions without a project, each in its own persistent scratch directory
+    "todo": true // enables todowrite for multi-step work
+  },
+
+  "tool_output": {
+    "max_lines": 800, // default 2000 — one verbose test run can eat 50KB
+    "max_bytes": 40960 // default 51200
+  },
+
+  "watcher": {
+    "ignore": ["dist/**", "coverage/**", ".next/**", ".turbo/**"]
+  },
+
+  "worktree": {
+    // New worktrees live inside each project (gitignored default assumption) instead of OpenCode's data dir
+    "directory": ".lane/trees"
+  },
+
+  "mcp": {
+    // Global remote servers only (OAuth: run /mcps and sign in once per machine).
+    // Project-local MCPs live in each repo's .opencode/opencode.json — add them with `opencode-init <profile>`.
+    // Keep this surface minimal: every tool schema eats context on every call.
+    "servers": {
+      "figma": {
+        "type": "remote",
+        "url": "https://mcp.figma.com/mcp" // reads frames/components from Figma files (OAuth)
+      },
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp" // up-to-date library docs (Next.js/Angular move fast)
+      },
+      "codebase-memory-mcp": {
+        "command": ["codebase-memory-mcp"],
+        "type": "local"
+      },
+      "playwright": {
+        // live browser for the visual feedback loop: navigate, click, resize, screenshot —
+        // look at rendered UI before claiming it works (pairs with the ui-ux-loop skill)
+        "type": "local",
+        "command": [
+          "bunx",
+          "@playwright/mcp@0.0.88",
+          "--browser=chromium",
+          "--headless"
+        ]
+      }
+    }
+  },
+
+  "formatter": true,
+  "plugins": [
+    "@tarquinen/opencode-dcp@3.2.2", // dynamic context pruning; the CLI auto-loads it from here — do NOT also add it to cli.json
+    "../../.hindsight/coding-agents" // installed Hindsight runtime; relative path resolves from this config file
+  ]
+  // NOTE: reverted @tarquinen/opencode-smart-title — V1-only export shape, fails V2 loader (see log err_785b63f0); revisit if upstream ships a V2 build
+}

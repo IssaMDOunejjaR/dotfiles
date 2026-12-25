@@ -1,0 +1,9 @@
+{
+  "name": "opencode-excalidraw-toolkit",
+  "private": true,
+  "type": "module",
+  "description": "Render Excalidraw scenes to PNG/SVG headlessly for the Learn agent",
+  "dependencies": {
+    "playwright-core": "1.67.0-alpha-2026-12-17"
+  }
+}

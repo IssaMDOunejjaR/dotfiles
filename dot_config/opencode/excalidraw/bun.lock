@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "opencode-excalidraw-toolkit",
+      "dependencies": {
+        "playwright-core": "1.67.0-alpha-2026-12-17",
+      },
+    },
+  },
+  "packages": {
+    "playwright-core": ["playwright-core@1.67.0-alpha-2026-12-17", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-LymChEMSLzy078m76/4pJppfkzZvLmxzh/B0HGxWD/c5sKZgFidW+FWrKTZLhgws1l+83xIWSbbBuKeoZ9bzgA=="],
+  }
+}
