@@ -17,10 +17,6 @@ vim.keymap.set("v", "#", [[y?\V<C-R>=escape(@", '?\')<CR><CR>N]], { desc = "Sear
 -- ============================================================
 vim.keymap.set("n", "<leader>bn", "<Cmd>bnext<CR>", { desc = "Buffer: Next" })
 vim.keymap.set("n", "<leader>bp", "<Cmd>bprevious<CR>", { desc = "Buffer: Previous" })
--- Close buffer while preserving windows/splits (mini.bufremove)
-vim.keymap.set("n", "<leader>bd", function()
-	require("mini.bufremove").delete(0, false)
-end, { desc = "Buffer: Close" })
 vim.keymap.set("n", "<leader>bD", [[<Cmd>%bd|e#|bd#<CR>]], { desc = "Buffer: Close all others" })
 vim.keymap.set("n", "<leader>bN", "<Cmd>enew<CR>", { desc = "Buffer: New empty" })
 
@@ -94,11 +90,7 @@ vim.keymap.set("n", "<leader>rc", "<Cmd>e ~/.config/nvim/init.lua<CR>", { desc =
 
 -- Neotest keymaps live in lua/plugins/neotest.lua (fully lazy via lazy.nvim
 -- `keys` — the plugin only loads the first time you run a test)
-
--- Harpoon (hot files)
-vim.keymap.set("n", "<leader>m", "<Cmd>HarpoonMark<CR>", { desc = "Harpoon: Mark file" })
-vim.keymap.set("n", "<leader>c", "<Cmd>HarpoonNext<CR>", { desc = "Harpoon: Next file" })
-vim.keymap.set("n", "<leader>C", "<Cmd>HarpoonPrev<CR>", { desc = "Harpoon: Previous file" })
+-- Harpoon and mini.bufremove keymaps live in their plugin specs (`keys`).
 
 -- ============================================================
 -- TERMINAL
@@ -117,8 +109,7 @@ vim.keymap.set("n", "<leader>qd", "<Cmd>SessionDelete<CR>", { desc = "Session: D
 vim.keymap.set("n", "<leader>qq", "<Cmd>qa<CR>", { desc = "Quit: All" })
 vim.keymap.set("n", "<leader>qQ", "<Cmd>qa!<CR>", { desc = "Quit: All (force)" })
 
--- Flash jump keymaps
-vim.keymap.set({ "n", "v" }, "<C-s>", "<Cmd>Flash<CR>", { desc = "Flash: Jump to word" })
+-- Flash jump keymaps live in lua/plugins/flash.lua (`keys`)
 
 -- ============================================================
 -- UI TOGGLES  (<leader>u group)

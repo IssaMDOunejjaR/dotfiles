@@ -63,8 +63,8 @@ apps are not installed. Set `CAMERA_DEVICE` if you use something other than
   Neovim after adding toolchains. Rust Analyzer comes from `--rust`, not Mason.
 - Mason installs isolated editor tools on demand; Python project test runners
   belong in project virtual environments. No global pip installs are performed.
-- The pinned Treesitter main branch requires **Neovim 0.12+** and distro
-  **Tree-sitter CLI 0.26.1+**, checked after package installation. It loads eagerly,
+- The config and pinned Treesitter main branch require **Neovim 0.13+** and
+  distro **Tree-sitter CLI 0.26.1+**, checked after package installation. It loads eagerly,
   uses the new parser-install API, and starts highlighting/indentation after an
   asynchronous install completes. First use may require network access.
 

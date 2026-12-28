@@ -16,7 +16,7 @@ dofile(root .. "/dot_config/nvim/lua/plugins/lint.lua").config()
 vim.cmd.edit(vim.fn.fnameescape(main))
 local main_buf = vim.api.nvim_get_current_buf()
 assert(vim.bo.filetype == "terraform")
-vim.api.nvim_exec_autocmds("BufReadPost", { buffer = main_buf })
+vim.api.nvim_exec_autocmds("BufReadPost", { buf = main_buf })
 
 local lint = require("lint")
 assert(
@@ -33,7 +33,7 @@ assert(diagnostics[1].lnum == 0 and diagnostics[1].severity == vim.diagnostic.se
 
 vim.cmd.edit(vim.fn.fnameescape(other))
 local other_buf = vim.api.nvim_get_current_buf()
-vim.api.nvim_exec_autocmds("BufReadPost", { buffer = other_buf })
+vim.api.nvim_exec_autocmds("BufReadPost", { buf = other_buf })
 assert(
 	vim.wait(10000, function()
 		return #vim.diagnostic.get(other_buf, { namespace = ns }) == 1

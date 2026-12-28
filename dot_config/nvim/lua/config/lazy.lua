@@ -49,5 +49,7 @@ require("lazy").setup({
 			"rplugin",
 		},
 	},
-	checker = { enabled = true },
+	-- Disabled: the startup check synchronously spawns git for version-pinned
+	-- plugins. Update plugins manually with :Lazy sync / :Lazy check.
+	checker = { enabled = false },
 })

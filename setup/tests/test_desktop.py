@@ -87,7 +87,7 @@ elif name == "fnm":
         state["node_ready"] = True
         state_path.write_text(json.dumps(state))
 elif name == "nvim":
-    print(os.environ.get("MOCK_NVIM_VERSION", "NVIM v0.12.6"))
+    print(os.environ.get("MOCK_NVIM_VERSION", "NVIM v0.13.0"))
 elif name == "tree-sitter":
     print(os.environ.get("MOCK_TS_VERSION", "tree-sitter 0.26.9"))
 elif name == "ldd":

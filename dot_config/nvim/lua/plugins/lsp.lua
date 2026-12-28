@@ -1,10 +1,10 @@
 return {
 	"neovim/nvim-lspconfig",
-	-- Deferred to the first file open (or after startup via VeryLazy) so empty
-	-- sessions don't pay for lspconfig + Mason + blink setup.
+	-- Deferred to the first file open so empty sessions don't pay for
+	-- lspconfig + Mason + blink setup.
 	-- blink.cmp must be set up BEFORE capabilities are merged into
 	-- vim.lsp.config — hence it is a dependency (lazy loads deps first).
-	event = { "BufReadPre", "BufNewFile", "VeryLazy" },
+	event = { "BufReadPre", "BufNewFile" },
 	dependencies = {
 		{ "mason-org/mason.nvim", opts = {
 			ui = {
@@ -30,7 +30,10 @@ return {
 				group = vim.api.nvim_create_augroup("RustToolchainHint", { clear = true }),
 				pattern = "rust",
 				callback = function()
-					vim.notify_once("Rust LSP paused: run setup/install.sh --rust, then restart Neovim.", vim.log.levels.WARN)
+					vim.notify_once(
+						"Rust LSP paused: run setup/install.sh --rust, then restart Neovim.",
+						vim.log.levels.WARN
+					)
 				end,
 			})
 		end
@@ -84,7 +87,7 @@ return {
 				vim.keymap.set("n", "gS", function()
 					require("vtsls").commands.goto_source_definition(0)
 				end, {
-					buffer = bufnr,
+					buf = bufnr,
 					desc = "LSP: Go to Source Definition",
 				})
 			end,
@@ -140,5 +143,21 @@ return {
 				},
 			},
 		})
+
+		vim.lsp.config("blood", {
+			cmd = { "blood", "lsp" },
+			filetypes = { "blood" },
+			root_dir = function(bufnr, on_dir)
+				local name = vim.api.nvim_buf_get_name(bufnr)
+				local root = vim.fs.root(name, "workspace.blood")
+					or vim.fs.root(name, "package.blood")
+					or vim.fs.root(name, ".git")
+				if root then
+					on_dir(root)
+				end
+			end,
+		})
+
+		vim.lsp.enable("blood")
 	end,
 }

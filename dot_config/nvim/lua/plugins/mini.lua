@@ -1,9 +1,23 @@
 return {
-	{ "echasnovski/mini.ai", version = "*", event = "VeryLazy", opts = {} },
+	{ "echasnovski/mini.ai", version = "*", keys = {
+		{ "a", mode = { "x", "o" } },
+		{ "i", mode = { "x", "o" } },
+		{ "an", mode = { "x", "o" } },
+		{ "in", mode = { "x", "o" } },
+		{ "al", mode = { "x", "o" } },
+		{ "il", mode = { "x", "o" } },
+		{ "g[", mode = { "n", "x", "o" } },
+		{ "g]", mode = { "n", "x", "o" } },
+	}, opts = {} },
 	{
 		"echasnovski/mini.move",
 		version = "*",
-		event = "VeryLazy",
+		keys = {
+			{ "<A-h>", mode = { "n", "x" } },
+			{ "<A-l>", mode = { "n", "x" } },
+			{ "<A-j>", mode = { "n", "x" } },
+			{ "<A-k>", mode = { "n", "x" } },
+		},
 		opts = {
 			-- Explicit mappings so only normal/visual modes get <A-hjkl>.
 			-- Insert-mode <A-j>/<A-k> line moves stay in config/keymaps.lua
@@ -37,7 +51,14 @@ return {
 		end,
 	},
 	{ "echasnovski/mini.pairs", version = "*", event = "InsertEnter", opts = {} },
-	{ "echasnovski/mini.bufremove", version = "*", event = "VeryLazy", opts = {} },
+	{
+		"echasnovski/mini.bufremove",
+		version = "*",
+		keys = {
+			{ "<leader>bd", function() require("mini.bufremove").delete(0, false) end, desc = "Buffer: Close" },
+		},
+		opts = {},
+	},
 	-- mini.cursorword removed: redundant with the higher-quality
 	-- LSP document_highlight (see utils/lsp.lua)
 }

@@ -202,7 +202,7 @@ bash "$script_dir/install-velocitty.sh"
 bash "$script_dir/install-node.sh"
 [[ ! -v selected[java] ]] || bash "$script_dir/install-sdkman.sh"
 
-# The pinned Treesitter main branch requires Neovim 0.12+ and CLI 0.26.1+.
+# The config and pinned Treesitter main branch require Neovim 0.13+ and CLI 0.26.1+.
 python3 "$script_dir/check-editor.py"
 ! "$bootstrap_user" || bash "$script_dir/bootstrap-user.sh"
 [[ ! -v selected[sddm-theme] ]] || bash "$script_dir/install-sddm-theme.sh"

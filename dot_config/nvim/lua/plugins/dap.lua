@@ -10,6 +10,31 @@ return {
 	{
 		"mfussenegger/nvim-dap",
 		-- Load on explicit keymap use; adapters are configured in the config below
+		dependencies = {
+			{
+				"theHamsta/nvim-dap-virtual-text",
+				opts = {
+					enabled                   = true,
+					enabled_commands          = true,  -- :DapVirtualTextEnable / Disable / Toggle
+					highlight_changed_variables = true, -- highlight vars whose value changed
+					highlight_new_as_changed  = false,
+					show_stop_reason          = true,   -- show why execution stopped
+					commented                 = false,  -- prefix with comment syntax
+					only_first_definition     = true,   -- avoid duplicate annotations
+					all_references            = false,
+					display_callback          = function(variable, buf, stackframe, node, options)
+						-- Keep it short: show name = value, trimmed to 80 chars
+						local val = variable.value
+						if #val > 80 then
+							val = val:sub(1, 77) .. "..."
+						end
+						return " = " .. val
+					end,
+					-- Highlight groups
+					virt_text_pos  = "eol",            -- end of line
+				},
+			},
+		},
 		keys = {
 			{ "<leader>dc", function() require("dap").continue() end,          desc = "DAP: Continue / Start" },
 			{ "<leader>do", function() require("dap").step_over() end,         desc = "DAP: Step over" },
@@ -169,6 +194,7 @@ return {
 						if bufname == "" then return end
 						local angular_json = vim.fs.find("angular.json", {
 							upward = true,
+							follow = true,
 							path   = vim.fn.fnamemodify(bufname, ":h"),
 						})[1]
 						if not angular_json then return end
@@ -317,32 +343,6 @@ return {
 			dap.listeners.before.event_terminated["dapui_config"]  = function() dapui.close() end
 			dap.listeners.before.event_exited["dapui_config"]      = function() dapui.close() end
 		end,
-	},
-
-	-- ── Inline variable values ────────────────────────────────────────────
-	{
-		"theHamsta/nvim-dap-virtual-text",
-		dependencies = { "mfussenegger/nvim-dap" },
-		opts = {
-			enabled                   = true,
-			enabled_commands          = true,  -- :DapVirtualTextEnable / Disable / Toggle
-			highlight_changed_variables = true, -- highlight vars whose value changed
-			highlight_new_as_changed  = false,
-			show_stop_reason          = true,   -- show why execution stopped
-			commented                 = false,  -- prefix with comment syntax
-			only_first_definition     = true,   -- avoid duplicate annotations
-			all_references            = false,
-			display_callback          = function(variable, buf, stackframe, node, options)
-				-- Keep it short: show name = value, trimmed to 80 chars
-				local val = variable.value
-				if #val > 80 then
-					val = val:sub(1, 77) .. "..."
-				end
-				return " = " .. val
-			end,
-			-- Highlight groups
-			virt_text_pos  = "eol",            -- end of line
-		},
 	},
 
 	-- ── Go / Delve ────────────────────────────────────────────────────────

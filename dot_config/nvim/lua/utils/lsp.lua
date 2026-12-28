@@ -1,5 +1,13 @@
 local M = {}
 
+local function on_diagnostic_jump(_, bufnr)
+	vim.diagnostic.open_float({
+		bufnr = bufnr,
+		scope = "cursor",
+		focus = false,
+	})
+end
+
 M.on_attach = function(client, bufnr)
 	if not client then
 		return
@@ -8,7 +16,7 @@ M.on_attach = function(client, bufnr)
 	local opts = function(desc)
 		return {
 			silent = true,
-			buffer = bufnr,
+			buf = bufnr,
 			desc = desc,
 		}
 	end
@@ -18,8 +26,8 @@ M.on_attach = function(client, bufnr)
 	-- Neovim 0.12 added grt (type_definition) and grx (codelens.run) as default
 	-- LSP mappings. Unmap them here so they don't silently shadow our bindings.
 	-- Type defs are handled via `gy` (fzf-lua), codelens is not configured.
-	pcall(vim.keymap.del, "n", "grt", { buffer = bufnr })
-	pcall(vim.keymap.del, "n", "grx", { buffer = bufnr })
+	pcall(vim.keymap.del, "n", "grt", { buf = bufnr })
+	pcall(vim.keymap.del, "n", "grx", { buf = bufnr })
 
 	-- ============================================================
 	-- LSP NAVIGATION (native — Neovim 0.12)
@@ -46,7 +54,7 @@ M.on_attach = function(client, bufnr)
 		return ":IncRename " .. vim.fn.expand("<cword>")
 	end, {
 		silent = true,
-		buffer = bufnr,
+		buf = bufnr,
 		desc = "LSP: Rename symbol (live preview)",
 		expr = true,
 	})
@@ -60,18 +68,26 @@ M.on_attach = function(client, bufnr)
 		vim.diagnostic.open_float({ scope = "cursor" })
 	end, opts("LSP: Cursor diagnostics"))
 	keymap("n", "[d", function()
-		vim.diagnostic.jump({ count = -1, float = true })
+		vim.diagnostic.jump({ count = -1, on_jump = on_diagnostic_jump })
 	end, opts("LSP: Previous diagnostic"))
 	keymap("n", "]d", function()
-		vim.diagnostic.jump({ count = 1, float = true })
+		vim.diagnostic.jump({ count = 1, on_jump = on_diagnostic_jump })
 	end, opts("LSP: Next diagnostic"))
 
 	-- Jump only to errors (skip warnings)
 	keymap("n", "[e", function()
-		vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.ERROR, float = true })
+		vim.diagnostic.jump({
+			count = -1,
+			severity = vim.diagnostic.severity.ERROR,
+			on_jump = on_diagnostic_jump,
+		})
 	end, opts("LSP: Previous error"))
 	keymap("n", "]e", function()
-		vim.diagnostic.jump({ count = 1, severity = vim.diagnostic.severity.ERROR, float = true })
+		vim.diagnostic.jump({
+			count = 1,
+			severity = vim.diagnostic.severity.ERROR,
+			on_jump = on_diagnostic_jump,
+		})
 	end, opts("LSP: Next error"))
 
 	-- ============================================================
@@ -124,23 +140,23 @@ M.on_attach = function(client, bufnr)
 		local highlight_augroup = vim.api.nvim_create_augroup("lsp_document_highlight_" .. bufnr, { clear = true })
 		vim.api.nvim_create_autocmd("CursorHold", {
 			group = highlight_augroup,
-			buffer = bufnr,
+			buf = bufnr,
 			callback = vim.lsp.buf.document_highlight,
 		})
 		vim.api.nvim_create_autocmd("CursorMoved", {
 			group = highlight_augroup,
-			buffer = bufnr,
+			buf = bufnr,
 			callback = vim.lsp.buf.clear_references,
 		})
 		-- Clean up when LSP detaches
 		vim.api.nvim_create_autocmd("LspDetach", {
 			group = highlight_augroup,
-			buffer = bufnr,
+			buf = bufnr,
 			callback = function()
 				vim.lsp.buf.clear_references()
 				vim.api.nvim_clear_autocmds({
 					group = highlight_augroup,
-					buffer = bufnr,
+					buf = bufnr,
 				})
 			end,
 		})

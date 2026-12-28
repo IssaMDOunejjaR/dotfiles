@@ -8,7 +8,7 @@ function M.setup()
 	-- GUI/terminal `-e nvim` launches may bypass .zshrc. Respect an active fnm
 	-- project selection, otherwise expose the managed default to Mason and LSPs.
 	if executable("fnm") and (not vim.env.FNM_MULTISHELL_PATH or not executable("node")) then
-		local result = vim.system({ "fnm", "exec", "--using", "default", "node", "-p", "process.execPath" }, { text = true }):wait(5000)
+		local result = vim.system({ "fnm", "exec", "--using", "default", "node", "-p", "process.execPath" }, { text = true }):wait(1000)
 		local node = vim.trim(result.stdout or "")
 		if result.code == 0 and node:sub(1, 1) == "/" then
 			vim.env.PATH = vim.fs.dirname(node) .. ":" .. vim.env.PATH
@@ -21,14 +21,42 @@ function M.setup()
 	end
 end
 
+local java_ready_cache
+
 function M.java_ready()
+	if java_ready_cache ~= nil then
+		return java_ready_cache
+	end
+
 	if not executable("java") or not executable("javac") then
+		java_ready_cache = false
 		return false
 	end
-	local result = vim.system({ "java", "-version" }, { text = true }):wait()
-	local version = ((result.stderr or "") .. (result.stdout or "")):match('version "(%d+)')
+
+	local version
+	if vim.env.JAVA_HOME then
+		local ok, lines = pcall(vim.fn.readfile, vim.fs.joinpath(vim.env.JAVA_HOME, "release"))
+		if ok then
+			for _, line in ipairs(lines) do
+				version = line:match('^JAVA_VERSION="(%d+)')
+				if version then
+					break
+				end
+			end
+		end
+	end
+
+	if not version then
+		local result = vim.system({ "java", "-version" }, { text = true }):wait()
+		version = ((result.stderr or "") .. (result.stdout or "")):match('version "(%d+)')
+		if result.code ~= 0 then
+			version = "0"
+		end
+	end
+
 	-- Current JDTLS requires Java 25 to launch, regardless of project source level.
-	return result.code == 0 and tonumber(version or "0") >= 25
+	java_ready_cache = tonumber(version or "0") >= 25
+	return java_ready_cache
 end
 
 function M.can_install(tool, pkg)

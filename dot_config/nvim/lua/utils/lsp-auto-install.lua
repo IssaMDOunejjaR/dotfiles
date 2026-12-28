@@ -1,4 +1,17 @@
+local registry_cache
+local registry_ready = false
+local registry_loading = false
+local queue = {}
+local queued = {}
+local package_cache = {}
+local installed_cache = {}
+local angular_cache = {}
+
 local function get_registry()
+	if registry_cache then
+		return registry_cache
+	end
+
 	local ok, registry = pcall(require, "mason-registry")
 
 	if not ok then
@@ -6,25 +19,50 @@ local function get_registry()
 		return nil
 	end
 
+	registry_cache = registry
 	return registry
 end
 
 local function ensure_installed(registry, tool_name)
 	tool_name = tool_name:match("^%s*(.-)%s*$")
 
-	local ok, pkg = pcall(registry.get_package, tool_name)
-
-	if not ok or not pkg then
-		vim.notify("Mason: unknown tool '" .. tool_name .. "'", vim.log.levels.WARN)
+	if installed_cache[tool_name] then
 		return
 	end
 
-	if not pkg:is_installed() and not pkg:is_installing() then
-		if not require("utils.toolchain").can_install(tool_name, pkg) then
+	local pkg = package_cache[tool_name]
+	if not pkg then
+		local ok, found = pcall(registry.get_package, tool_name)
+		if not ok or not found then
+			vim.notify("Mason: unknown tool '" .. tool_name .. "'", vim.log.levels.WARN)
 			return
 		end
-		vim.notify("Mason: installing " .. tool_name .. "...", vim.log.levels.INFO)
-		pkg:install()
+		pkg = found
+		package_cache[tool_name] = pkg
+	end
+
+	if pkg:is_installed() then
+		installed_cache[tool_name] = true
+		return
+	end
+
+	if pkg:is_installing() then
+		return
+	end
+
+	if not require("utils.toolchain").can_install(tool_name, pkg) then
+		return
+	end
+	vim.notify("Mason: installing " .. tool_name .. "...", vim.log.levels.INFO)
+	pkg:install()
+end
+
+local function process_queue(registry)
+	local pending = queue
+	queue = {}
+	queued = {}
+	for _, tool in ipairs(pending) do
+		ensure_installed(registry, tool)
 	end
 end
 
@@ -35,24 +73,30 @@ local function install_tools(tools)
 		return
 	end
 
-	-- Deduplicate before async work
+	-- Deduplicate and skip tools already verified installed this session
 	local seen = {}
-	local pending = {}
-
 	for _, tool in ipairs(tools) do
 		tool = tool:match("^%s*(.-)%s*$")
-
-		if not seen[tool] then
+		if not seen[tool] and not installed_cache[tool] and not queued[tool] then
 			seen[tool] = true
-			table.insert(pending, tool)
+			queued[tool] = true
+			table.insert(queue, tool)
 		end
 	end
 
-	local function do_install()
-		for _, tool in ipairs(pending) do
-			ensure_installed(registry, tool)
-		end
+	if #queue == 0 then
+		return
 	end
+
+	if registry_ready then
+		process_queue(registry)
+		return
+	end
+
+	if registry_loading then
+		return
+	end
+	registry_loading = true
 
 	local all_packages = registry.get_all_package_names()
 
@@ -62,9 +106,12 @@ local function install_tools(tools)
 
 		-- update() downloads the registry index from GitHub
 		registry.update(function(success, err_msg)
+			registry_loading = false
 			if success then
-				do_install()
+				registry_ready = true
+				process_queue(registry)
 			else
+				queue, queued = {}, {}
 				vim.notify(
 					"Mason: registry update failed: " .. tostring(err_msg) .. " — run :MasonUpdate manually",
 					vim.log.levels.ERROR
@@ -72,9 +119,11 @@ local function install_tools(tools)
 			end
 		end)
 	else
-		-- Registry has packages, just refresh local cache
+		-- Registry has packages, just refresh local cache (once per session)
 		registry.refresh(function()
-			do_install()
+			registry_loading = false
+			registry_ready = true
+			process_queue(registry)
 		end)
 	end
 end
@@ -204,12 +253,18 @@ local function get_tools_for_ft(ft, bufnr)
 	-- For HTML-adjacent filetypes, check if this is an Angular project
 	if ft == "html" or ft == "typescript" or ft == "javascript" then
 		local bufname = vim.api.nvim_buf_get_name(bufnr)
-		local angular_json = vim.fs.find("angular.json", {
-			upward = true,
-			path = vim.fn.fnamemodify(bufname, ":h"), -- start from file's dir
-		})[1]
+		local dir = vim.fn.fnamemodify(bufname, ":h")
+		local has_angular = angular_cache[dir]
+		if has_angular == nil then
+			has_angular = vim.fs.find("angular.json", {
+				upward = true,
+				follow = true,
+				path = dir, -- start from file's dir
+			})[1] ~= nil
+			angular_cache[dir] = has_angular
+		end
 
-		if angular_json then
+		if has_angular then
 			tools = merge(tools, {
 				"angular-language-server",
 				"vtsls",

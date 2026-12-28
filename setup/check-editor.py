@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the version pair required by the pinned Treesitter main branch."""
+"""Check the editor version pair required by this config."""
 
 import re
 import subprocess
@@ -17,7 +17,7 @@ def check(command, minimum):
 
 if __name__ == "__main__":
     try:
-        check(["nvim", "--version"], (0, 12, 0))
+        check(["nvim", "--version"], (0, 13, 0))
         check(["tree-sitter", "--version"], (0, 26, 1))
     except (OSError, subprocess.CalledProcessError, RuntimeError) as error:
         sys.exit(f"Editor compatibility check failed: {error}")

@@ -34,7 +34,10 @@ return {
 						pending[lang] = nil
 					end
 					if err or not success then
-						vim.notify("Treesitter: parser installation failed; check :messages and retry :TSInstall.", vim.log.levels.WARN)
+						vim.notify(
+							"Treesitter: parser installation failed; check :messages and retry :TSInstall.",
+							vim.log.levels.WARN
+						)
 					end
 					-- Activate successful parsers, including buffers opened during installation.
 					for _, buf in ipairs(vim.api.nvim_list_bufs()) do
@@ -64,7 +67,20 @@ return {
 				install({ lang })
 			end,
 		})
-		-- Install shared query/injection parsers in addition to on-demand languages.
-		install({ "bash", "c", "cpp", "lua", "markdown", "markdown_inline", "vim", "vimdoc", "query" })
+		-- Install shared query/injection parsers in addition to on-demand languages,
+		-- but skip the install/reload work when all of them are already present.
+		local installed = {}
+		for _, lang in ipairs(ts.get_installed("parsers")) do
+			installed[lang] = true
+		end
+		local missing = {}
+		for _, lang in ipairs({ "bash", "c", "cpp", "lua", "markdown", "markdown_inline", "vim", "vimdoc", "query" }) do
+			if not installed[lang] then
+				table.insert(missing, lang)
+			end
+		end
+		if #missing > 0 then
+			install(missing)
+		end
 	end,
 }

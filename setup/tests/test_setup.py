@@ -50,16 +50,17 @@ class SetupTests(unittest.TestCase):
     def test_editor_minimum_versions(self):
         check = load_helper("check-editor.py").check
         for version, valid in (
-            ("NVIM v0.12.6", True),
+            ("NVIM v0.13.0", True),
+            ("NVIM v0.12.6", False),
             ("NVIM v0.11.9", False),
             ("invalid", False),
         ):
             with patch("subprocess.check_output", return_value=version):
                 if valid:
-                    check(["nvim", "--version"], (0, 12, 0))
+                    check(["nvim", "--version"], (0, 13, 0))
                 else:
                     with self.assertRaises(RuntimeError):
-                        check(["nvim", "--version"], (0, 12, 0))
+                        check(["nvim", "--version"], (0, 13, 0))
         with patch("subprocess.check_output", return_value="tree-sitter 0.26.0"):
             with self.assertRaises(RuntimeError):
                 check(["tree-sitter", "--version"], (0, 26, 1))

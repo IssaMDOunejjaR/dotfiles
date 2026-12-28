@@ -10,6 +10,7 @@ end
 -- ============================================================
 vim.filetype.add({
 	extension = {
+		blood = "blood",
 		env = "sh",
 		templ = "templ",
 	},
@@ -51,7 +52,7 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 vim.api.nvim_create_autocmd("TextYankPost", {
 	group = augroup("HighlightYank"),
 	callback = function()
-		vim.hl.on_yank({
+		vim.hl.hl_op({
 			higroup = "IncSearch",
 			timeout = 200,
 		})
@@ -68,16 +69,6 @@ vim.api.nvim_create_autocmd("VimResized", {
 	end,
 })
 
--- Auto-read changed files on focus
--- checktime acts globally and is a no-op for buffers without a file on disk,
--- so no buftype guard is needed.
-vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
-	group = augroup("AutoRead"),
-	callback = function()
-		vim.cmd("checktime")
-	end,
-})
-
 -- ============================================================
 -- FILE HANDLING
 -- ============================================================
@@ -85,24 +76,24 @@ vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
 -- Close special buffers with 'q'
 vim.api.nvim_create_autocmd("FileType", {
 	group = augroup("CloseWithQ"),
-		pattern = {
-			"help",
-			"lspinfo",
-			"man",
-			"notify",
-			"qf", -- covers both quickfix and location list (filetype is always "qf")
-			"startuptime",
-			"plug",
-			"checkhealth",
-			"git",
-			"query", -- treesitter query editor
-			"neotest-output",
-			"neotest-summary",
-		},
+	pattern = {
+		"help",
+		"lspinfo",
+		"man",
+		"notify",
+		"qf", -- covers both quickfix and location list (filetype is always "qf")
+		"startuptime",
+		"plug",
+		"checkhealth",
+		"git",
+		"query", -- treesitter query editor
+		"neotest-output",
+		"neotest-summary",
+	},
 	callback = function(event)
 		vim.bo[event.buf].buflisted = false
 		vim.keymap.set("n", "q", "<Cmd>close<CR>", {
-			buffer = event.buf,
+			buf = event.buf,
 			silent = true,
 			nowait = true,
 			desc = "Close window",
@@ -213,3 +204,22 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 -- For maintenance: Run `:checkhealth vim.lsp` and `:checkhealth vim.treesitter` monthly to verify health.
+
+vim.api.nvim_create_autocmd("User", {
+	pattern = "TSUpdate",
+	callback = function()
+		require("nvim-treesitter.parsers").blood = {
+			install_info = { url = "https://github.com/anomalyco/tree-sitter-blood" },
+		}
+	end,
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "blood",
+	callback = function()
+		vim.treesitter.start()
+		vim.wo[0][0].foldmethod = "expr"
+		vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+		vim.wo[0][0].foldlevel = 99 -- open until you close them
+	end,
+})
