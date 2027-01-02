@@ -133,7 +133,6 @@
 
   "formatter": true,
   "plugins": [
-    "@tarquinen/opencode-dcp@3.2.2", // dynamic context pruning; the CLI auto-loads it from here — do NOT also add it to cli.json
     "../../.hindsight/coding-agents" // installed Hindsight runtime; relative path resolves from this config file
   ]
   // NOTE: reverted @tarquinen/opencode-smart-title — V1-only export shape, fails V2 loader (see log err_785b63f0); revisit if upstream ships a V2 build
